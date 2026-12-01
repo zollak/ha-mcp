@@ -164,7 +164,7 @@ jobs:
         cache-binary: true
 
     - name: Install uv
-      uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       with:
         # renovate: datasource=github-releases depName=astral-sh/uv
         version: "0.13.9"
@@ -256,7 +256,7 @@ jobs:
         cache-binary: true
 
     - name: Install uv
-      uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       with:
         # renovate: datasource=github-releases depName=astral-sh/uv
         version: "0.13.9"
@@ -340,11 +340,11 @@ jobs:
       matrix:
         os:
           - ubuntu-latest           # Linux x64
-          - ubuntu-24.04-arm        # Linux ARM64
+          - ubuntu-26.04-arm        # Linux ARM64
         include:
           - os: ubuntu-latest
             pytest_workers: 2
-          - os: ubuntu-24.04-arm
+          - os: ubuntu-26.04-arm
             pytest_workers: 3
 
     steps:
@@ -359,7 +359,7 @@ jobs:
         cache-binary: true
 
     - name: Install uv
-      uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       with:
         # renovate: datasource=github-releases depName=astral-sh/uv
         version: "0.13.9"
@@ -452,7 +452,7 @@ jobs:
         cache-binary: true
 
     - name: Install uv
-      uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       with:
         # renovate: datasource=github-releases depName=astral-sh/uv
         version: "0.13.9"
@@ -561,7 +561,7 @@ jobs:
         cache-binary: true
 
     - name: Install uv
-      uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       with:
         # renovate: datasource=github-releases depName=astral-sh/uv
         version: "0.13.9"
