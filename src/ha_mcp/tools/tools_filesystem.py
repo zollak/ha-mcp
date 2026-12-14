@@ -5,7 +5,7 @@ This module provides tools for reading and managing files within the Home Assist
 configuration directory, enabling AI assistants to:
 - Read configuration files, logs, and other allowed files
 - List files in allowed directories
-- Write/delete files in restricted directories (www/, themes/, custom_templates/)
+- Write/delete files in www/, themes/, custom_templates/, dashboards/ and custom paths
 
 **Dependency:** Requires the ha_mcp_tools custom component, added in HA via its
 "HA-MCP File & YAML Tools" config entry (NOT the "HA-MCP Server" entry, which
@@ -28,8 +28,9 @@ from ha_mcp._vendor.fastmcp.exceptions import ToolError
 from ha_mcp._vendor.fastmcp.tools import tool
 
 from ..errors import ErrorCode, create_error_response
-from .auto_backup import with_auto_backup
+from .auto_backup import raise_file_read_failure, with_auto_backup
 from .coercion import JSON_STRING_COERCION
+from .component_advice import install_the_integration_step
 from .component_api import ComponentCaps, get_component_caps
 from .config_entry_flow import COMPONENT_DOMAIN as MCP_TOOLS_DOMAIN
 from .config_file_visibility import refuse_changing_hidden_definitions
@@ -177,11 +178,7 @@ def _raise_tools_entry_not_set_up() -> NoReturn:
                 + '"HA-MCP File & YAML Tools" (NOT '
                 + '"HA-MCP Server", which starts a second in-process server '
                 + "this ha-mcp server does not need)",
-                "If the HA-MCP integration is not listed there, install it "
-                + "from the default catalog: ha_manage_hacs("
-                + 'action="download", '
-                + 'repository_id="homeassistant-ai/ha-mcp"), '
-                + "then restart Home Assistant (ha_restart)",
+                *install_the_integration_step(),
                 "Then retry the operation",
             ],
         )
@@ -675,7 +672,7 @@ class FilesystemTools:
         - `home-assistant.log`, `home-assistant.log.fault` (tail only)
         - `www/**`, `themes/**`, `custom_templates/**`, `dashboards/**`, `blueprints/**`
         - `custom_components/**/*.py` (read-only)
-        - Plus any custom directories OR HAOS sibling volumes (`/share`,
+        - Plus any custom paths OR HAOS sibling volumes (`/share`,
           `/media`, `/ssl`) configured in the ha-mcp settings UI
         Path traversal (../) is blocked.
 
@@ -702,7 +699,7 @@ class FilesystemTools:
             if isinstance(result, dict):
                 result = unwrap_service_response(result)
                 if result.get("success") is not True:
-                    raise_tool_error(result)
+                    raise_file_read_failure(result, path)
                 return result
 
             raise_tool_error(
@@ -814,10 +811,10 @@ class FilesystemTools:
         - `themes/` - Theme YAML files
         - `custom_templates/` - Jinja2 template files
         - `dashboards/` - YAML-mode dashboard files
-        - Plus custom directories OR HAOS sibling volumes (`/share`, `/media`, `/ssl`)
+        - Plus custom paths OR HAOS sibling volumes (`/share`, `/media`, `/ssl`)
           from the ha-mcp settings UI; `/ssl` is read-only on HAOS and Supervised
-        Configuration files (configuration.yaml, etc.) cannot be written; path
-        traversal (../) is blocked.
+        Configuration files (configuration.yaml, etc.) are refused unless the user
+        added them as custom paths; path traversal (../) is blocked.
 
         Text content only. Overwriting a file that currently holds binary
         content still succeeds, but its prior bytes cannot be captured by
@@ -941,9 +938,9 @@ class FilesystemTools:
         recent auto-backup snapshot; a binary file has no snapshot and its
         deletion is permanent. Allowed directories:
         `www/`, `themes/`, `custom_templates/`, `dashboards/`, plus any custom
-        directories OR HAOS sibling volumes (`/share`, `/media`, `/ssl`) configured
+        paths OR HAOS sibling volumes (`/share`, `/media`, `/ssl`) configured
         in the ha-mcp settings UI; `/ssl` is read-only on HAOS and Supervised.
-        Configuration files cannot be deleted; path traversal (../) is blocked.
+        Configuration files are refused unless listed there; traversal (../) is blocked.
         A deleted theme or custom template is reloaded; a YAML dashboard or
         dashboard resource that still loads the file is named in a warning.
 

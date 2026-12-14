@@ -77,7 +77,7 @@ This tool edits `configuration.yaml` and package files directly and bypasses Hom
 
 These tools give direct access to your Home Assistant filesystem. They require `HAMCP_ENABLE_FILESYSTEM_TOOLS=true` and the `ha_mcp_tools` custom component, installed and active. Install the component through the Marketplace (default catalog entry `homeassistant-ai/ha-mcp`); an AI agent can drive that install with the generic store tools (`ha_get_hacs_info`, `ha_manage_hacs`).
 
-**Access is restricted but sensitive.** The built-in writable directories are `www/`, `themes/`, `custom_templates/`, and `dashboards/`; `ha_read_file` additionally allows reading config YAML files, logs, and `custom_components/`. Power users can grant further read+write access to extra config-relative directories or the HAOS sibling volumes (`/share`, `/media`, and `/ssl`, which is read-only on HAOS and Supervised) via the web Settings UI. Each is opt-in, and the `ha_mcp_tools` component enforces it. An AI assistant with these tools enabled has meaningful read and write access to your HA configuration.
+**Access is restricted but sensitive.** The built-in writable directories are `www/`, `themes/`, `custom_templates/`, and `dashboards/`; `ha_read_file` additionally allows reading config YAML files, logs, and `custom_components/`. Power users can grant further read+write access to extra config-relative files and directories or the HAOS sibling volumes (`/share`, `/media`, and `/ssl`, which is read-only on HAOS and Supervised) via the web Settings UI. Each is opt-in, and the `ha_mcp_tools` component enforces it. An AI assistant with these tools enabled has meaningful read and write access to your HA configuration.
 
 **Limited undo.** `ha_delete_file` and `ha_write_file` (with `overwrite=True` or `edits`) change existing files. They require auto-backup and snapshot a text file first, restorable with `ha_manage_backup(scope='edits')`. With the auto-backup throttle above 0, a change inside that window takes no new snapshot, so restoring the file's last snapshot also removes the changes made since it. Binary files cannot be captured. A snapshot keeps CRLF line endings as stored. There is no recycle bin.
 
@@ -111,14 +111,14 @@ This tool gives the AI a sandboxed Python interpreter (`pydantic-monty`) as an e
 
 **Sandbox actions are auditable.** Every state-changing sandbox call (`POST /api/...`, every `ws_send`) logs a structured `sandbox.api_post` / `sandbox.ws_send` line at DEBUG level. Blocked attempts (e.g. a refused `POST /api/states/...` or a refused `config/core/update`) log a `sandbox.api_post.blocked` / `sandbox.ws_send.blocked` line at INFO level, so they show in default operator logs.
 
-For a full forensic trail of allowed calls, raise the `ha_mcp.tools.tools_code` logger to DEBUG. This uses HA's [`logger:` integration](https://www.home-assistant.io/integrations/logger/) and goes in **`configuration.yaml`** (not the app options):
+For a full forensic trail of allowed calls, log at DEBUG. In the app and on a standalone server, set `LOG_LEVEL` (**Settings → Advanced → Diagnostics → Log level**) to DEBUG and restart the server; a standalone server in OAuth or OIDC mode reads only the environment variable. The in-process server logs through Home Assistant: raise the logger of its `tools_code` module with HA's [`logger:` integration](https://www.home-assistant.io/integrations/logger/) in **`configuration.yaml`**:
 
 ```yaml
 # configuration.yaml
 logger:
   default: warning
   logs:
-    ha_mcp.tools.tools_code: debug
+    custom_components.ha_mcp_tools._bundled.ha_mcp.tools.tools_code: debug
 ```
 
 Reload the `Logger` integration (or restart HA) to apply.
