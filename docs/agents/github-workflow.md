@@ -84,7 +84,9 @@ adequate author testing solely to satisfy this requirement.
 2. Exercise the PR revision's affected behavior, relevant failure cases, and
    deployment modes. Test HA behavior with an LLM agent through MCP, including
    setup and verification through the tools where they are the subject of the
-   change. Test other executable behavior in its actual runtime, such as a
+   change. Whatever the tools do not show (a frontend page, a log, the
+   instance itself) is read directly; the dev environment guide names the
+   routes. Test other executable behavior in its actual runtime, such as a
    GitHub runner for workflow changes or a browser for website interactions.
    An actual run of a changed workflow can be live evidence; an unrelated
    passing CI suite cannot. Follow changed executable documentation in the
@@ -273,7 +275,7 @@ missing required live-testing evidence blocks merging, not requesting review.
 | `publish-dev.yml` | Push to `master`, or manual; this repository only | Publish `ha-mcp-dev` and a Marketplace pre-release whose component ZIP is built from the same source. The `dev-version` artifact names that build for the mirror. |
 | `sync-integration-mirror.yml` | `workflow_run` after SemVer Release or Publish Dev Channel; docs pushes; manual | Publish the stable Marketplace snapshot after semantic-release. It can reach the mirror before the standalone package reaches PyPI. Dev snapshots wait for the matching pre-release, whose ZIP the mirror's release copies. |
 | `notify-dev-channel.yml` | Push to `master` touching `src/` | Development-testing notices. |
-| `semver-release.yml` | Biweekly or manual; this repository only | Stable version tag and GitHub release, with the component ZIP attached before the release is published. |
+| `semver-release.yml` | 1st and 15th of each month, a push to `master` that moves the Core pin in `tests/test_constants.py` to a new monthly release, or manual; this repository only | Stable version tag and GitHub release, with the component ZIP attached before the release is published. |
 | `release-publish.yml` | `workflow_run` after SemVer Release, or manual | Stable container images and MCP registry. |
 | `addon-publish.yml` | Called by `semver-release.yml`, or manual | Home Assistant app publishing. |
 | `deploy.yml` | `workflow_run` after SemVer Release; push to `master` touching the workflow; weekly; or manual with a `ref` | Build the docs site from the `stable` tag (or the dispatched `ref`) and deploy it to GitHub Pages. |
@@ -455,7 +457,9 @@ scope when a change to shipped files should still stay out of user release
 notes, for example:
 `feat(internal): Log package version on startup`.
 Every `master` commit updates the development channel; stable releases are
-normally cut biweekly on Wednesday at 10:00 UTC.
+normally cut on the 1st and 15th of each month at 10:00 UTC, and when the
+Core pin in `tests/test_constants.py` moves to a new monthly Home Assistant
+release.
 
 For an urgent release, merge the fix through the normal branch and pull-request
 flow, then manually dispatch `semver-release.yml` from `master`. Use
