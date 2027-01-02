@@ -47,7 +47,8 @@ jobs:
   component-version-gate:
     name: Component Version Gate
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # Leaves room for the checkout's connection retries.
+    timeout-minutes: 10
     if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -275,7 +276,7 @@ jobs:
 
     - name: Hassfest
       if: success() || failure()
-      uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235 # master
+      uses: home-assistant/actions/hassfest@edeabbe599813c3fe3fedaca2291cb63968e4311 # master
 
     - name: Install uv
       # Pinned, not "latest": the folded jobs got uv from the Renovate-pinned
@@ -701,7 +702,8 @@ jobs:
     container:
       # renovate: datasource=docker depName=ghcr.io/astral-sh/uv
       image: ghcr.io/astral-sh/uv:0.13.13-python3.14-trixie-slim
-    timeout-minutes: 15
+    # Room for the beta Core install and the app suite on a slow runner.
+    timeout-minutes: 20
 
     steps:
     - name: Restore apt download cache
